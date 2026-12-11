@@ -1,0 +1,22 @@
+[project]
+name = "2d-foil-sim"
+version = "0.1.0"
+description = "2D FOIL = Dimensional Reduction Simulation - phenomenological effective-dimension field model"
+requires-python = ">=3.14"
+authors = [
+    { name = "Lei Meng" },
+]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[build-system]
+requires = []
+build-backend = "none"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v --tb=short"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]

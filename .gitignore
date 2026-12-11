@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / Tauri (future)
+node_modules/
+dist/
+target/
+
+# Experiment artifacts
+experiments/
+artifacts/
+*.npy
+*.npz
