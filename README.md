@@ -1,356 +1,376 @@
 # 2D FOIL — Dimensional Reduction Simulation
 
-[中文](#中文) · [English](#english)
+**A phenomenological effective-dimension model, visualised and numerically verified.**
 
-> **License**: Apache License 2.0 · **Copyright 2026 Lei Meng** · See [LICENSE](LICENSE)
->
-> **现象学有效维度模型。** 本项目研究三维空间中**有效维度场**的演化、
-> 空间度量变化与谱维度交叉。它**不是**真实时空维度坍缩的模拟，
-> 不对任何物理现象作出主张。
-
-![Workbench](docs/screenshots/b3-workbench.png)
-
-> **发布状态**：本仓库已完成许可证与发布准备，**尚未正式公开发布**
-> （GitHub 远程仓库尚未推送首个提交）。
+[English](README.md) · [简体中文](README.zh-CN.md)
 
 ---
 
-## 中文
+<table>
+<tr><td><b>Author</b></td><td>Lei Meng</td></tr>
+<tr><td><b>Copyright</b></td><td>Copyright © 2026 Lei Meng</td></tr>
+<tr><td><b>Contact</b></td><td><a href="mailto:evangel2022@163.com">evangel2022@163.com</a></td></tr>
+<tr><td><b>License</b></td><td><a href="LICENSE">Apache License 2.0</a></td></tr>
+<tr><td><b>Status</b></td><td>Early development — not yet a stable release</td></tr>
+</table>
 
-### 快速开始
-
-双击 **`START-DEMO.bat`**，浏览器会自动打开 `http://127.0.0.1:8777/`。
-
-- 无需安装任何依赖（使用系统已有的 Python 3.14 + NumPy + SciPy）
-- 无需联网
-- 关闭 "2D FOIL server" 窗口即可停止
-
-手动启动：
-
-```powershell
-py -3.14 demo\server.py
-# 浏览器打开 http://127.0.0.1:8777/
-```
-
-### 三种使用方式
-
-| 模式 | 入口 | 用途 |
-|---|---|---|
-| **工作台** | 顶部「工作台」 | 手动调参、观察 3D 场与谱维度 |
-| **对比视图** | 顶部「对比视图」 | 三场景并排比较 |
-| **投资人演示** | 顶部「投资人演示」 | 8 步自动/手动演示，适合现场路演 |
-
-键盘：<kbd>空格</kbd> 播放 · <kbd>F</kbd> 全屏 · <kbd>R</kbd> 重置 ·
-<kbd>←</kbd><kbd>→</kbd> 切换演示步骤 · <kbd>Esc</kbd> 退出演示
-
-### 三个演示场景
-
-| 场景 | 参数 | 看点 |
-|---|---|---|
-| **各向同性退化** | a=0.10, f_c=0.30 | 二维化核心在三维空间中生长，D_eff 均值 2.67 |
-| **各向异性传播** | a=0.30, f_c=0.35 | 平面波前扫过空间，使用**精确行波解** |
-| **近奇异极限** | a=0.08, f_c=0.22 | 度量条件数 156，W₂ 最宽（5.05） |
-
-### 数据真实性分级
-
-界面中的每个数字都来自真实计算，但**计算类型不同**，界面有明确标识：
-
-| 标识 | 内容 | 说明 |
-|---|---|---|
-| **REAL · 精确解** | 平面波前模式；谱维度曲线 | 由 B1 已验证的解析解/离散热迹计算 |
-| **APPROXIMATE · 近似场** | 径向种子模式 | 线性扩散 + 解析反应偏置，**非完整三维非线性 PDE** |
-| **CONCEPTUAL · 概念** | 立方体 z 向视觉压缩 | 仅为可视化，**不参与任何计算** |
-
-详见界面「模型说明」页。
-
-### 投资人材料
-
-| 文档 | 内容 |
-|---|---|
-| [项目简介](docs/investor/PROJECT-PITCH.md) | 一页看懂项目定位与现状 |
-| [技术白皮书](docs/investor/TECHNOLOGY.md) | 数学模型、算法、架构、已知限制 |
-| [演示讲稿](docs/investor/DEMO-SCRIPT.md) | 5–8 分钟现场演示逐字稿 |
-| [发展路线](docs/investor/ROADMAP.md) | 待完成事项与优先级 |
-| [常见问题](docs/investor/FAQ.md) | 面向技术与非技术受众 |
-
-### 核心公式
-
-```
-D_eff(x,t) = 3 − f(x,t),              0 ≤ f ≤ 1
-
-∂f/∂t = κ∇²f + α f(1−f)(f−f_c)        反应扩散
-
-d_s(σ) = 2σ Σ ωₖ λₖ e^(−σλₖ) / Σ ωₖ e^(−σλₖ)
-
-λₙ = 4π²(n_x²/L_x² + n_y²/L_y² + n_z²/(a²L_z²))
-
-c = √(2ακ)(½ − f_c)                   精确行波速度
-```
-
-### 技术架构
-
-```
-┌─────────────────────────────────────────────────────┐
-│  Browser (single HTML file, zero dependencies)      │
-│  ├─ WebGL2 renderer  (hand-written, no Three.js)    │
-│  ├─ Canvas2D charts  (spectral dimension)           │
-│  └─ Investor mode    (8-slide deck)                 │
-├─────────────────────────────────────────────────────┤
-│  HTTP  (Python stdlib ThreadingHTTPServer)          │
-├─────────────────────────────────────────────────────┤
-│  foil_core  (B1 math kernel, 47 tests)              │
-│  ├─ spectral.py          spectral dimension         │
-│  ├─ allen_cahn.py        reaction-diffusion         │
-│  └─ laplace_beltrami.py  non-uniform geometry       │
-├─────────────────────────────────────────────────────┤
-│  NumPy / SciPy                                      │
-└─────────────────────────────────────────────────────┘
-```
-
-**设计取舍**：刻意不使用 Tauri / React / Three.js。整个前端是一个 HTML 文件，
-在浏览器原生运行；服务端只用 Python 标准库。代价是没有桌面安装包，
-收益是零安装、零网络、3 秒内可见结果。
-
-### API
-
-| 端点 | 说明 |
-|---|---|
-| `GET /api/health` | 版本信息 |
-| `GET /api/scenarios` | 三个场景配置 |
-| `GET /api/investor` | 8 步演示脚本 |
-| `POST /api/spectral` | 谱维度曲线 `{N, a, L}` |
-| `POST /api/field` | 三维场快照 `{a, f_c, mode, t, N}` |
-| `POST /api/compare` | 三场景对比指标 |
-
-### 测试
-
-```powershell
-# B1 数学内核（47 项）
-$env:PYTHONPATH = "$PWD\src"
-py -3.14 -m pytest tests\ -q
-
-# B2/B3 端到端 API
-py -3.14 tools\e2e_test.py
-
-# 数值证据
-py -3.14 tools\evidence.py
-```
-
-### 系统要求
-
-| 项 | 要求 |
-|---|---|
-| 操作系统 | Windows 11 |
-| Python | 3.14（`py -3.14`） |
-| NumPy / SciPy | 2.4.2 / 1.17.1 |
-| 浏览器 | Chrome / Edge（需 WebGL2） |
-
-### 许可证
-
-本项目采用 **Apache License 2.0**，完整文本见 [LICENSE](LICENSE)。
-
-```
-Copyright 2026 Lei Meng
-```
-
-你可以在 Apache License 2.0 条款下使用、修改和分发本项目。该许可证
-包含明示的专利授权（第 3 条），并要求再分发时保留许可证文本（第 4 条）。
-
-本仓库**不包含任何第三方代码或素材**，因此无需 `NOTICE` 文件。
-运行时依赖（NumPy、SciPy）以系统安装方式提供，遵循各自的 BSD-3-Clause
-条款，不随本仓库分发。
-
-### 发布状态
-
-本仓库已完成许可证与发布准备，但**尚未正式公开发布**——
-GitHub 远程仓库尚未收到首个提交。
+![2D FOIL workbench](docs/screenshots/b3-workbench.png)
 
 ---
 
-## English
+## 1. Project introduction
 
-> **A phenomenological effective-dimension model.** This project studies the
-> evolution of an *effective-dimension field* in three-dimensional space,
-> together with metric deformation and spectral-dimension crossover. It is
-> **not** a simulation of real spacetime dimensional collapse and makes no
-> claim about any physical phenomenon.
+2D FOIL studies how an **effective-dimension field** evolves inside three-dimensional
+space: how a region of space can be compressed toward two dimensions, how the metric
+deforms, and what a computable spectral dimension says about that transition.
 
-### Quick start
+The system is a **phenomenological numerical model**. It does **not** simulate, verify,
+or claim any real spacetime dimensional collapse. Every quantitative output describes the
+internal behaviour of the defined model and nothing more.
 
-Double-click **`START-DEMO.bat`**; the browser opens
-`http://127.0.0.1:8777/` automatically.
+**What this project is:**
 
-- No installation (uses the existing Python 3.14 + NumPy + SciPy)
-- No network access required
-- Close the "2D FOIL server" window to stop
+- A numerically verified implementation of an effective-dimension model
+- A method for computing spectral dimension from a discrete heat trace
+- An interactive 3D visualisation and investor-facing demo
+- An honest demonstration of where a model is exact, where it is approximate, and where
+  it is purely visual
 
-Manual start:
+**What this project is not:**
+
+- Not a physical theory of spacetime
+- Not an original scientific discovery — the underlying mathematics (Allen–Cahn
+  reaction-diffusion, spectral dimension, Laplace–Beltrami operators) is established,
+  published work
+- Not suitable as evidence for any engineering feasibility claim
+
+## 2. Key features
+
+| Feature | Description |
+|---|---|
+| **Spectral dimension** | Computed from a discrete heat trace, not drawn by hand |
+| **Three presets** | Isotropic reduction · anisotropic front · near-singular limit |
+| **Real-time coupling** | Parameter sliders drive backend computation and 3D rendering |
+| **Investor mode** | 8-step presentation deck with auto/manual advance and fullscreen |
+| **Zero dependencies** | Single HTML front end, Python standard-library server |
+| **Offline** | No CDN, no web fonts, no telemetry, no network access at runtime |
+| **Bilingual UI** | Chinese-first interface with English labels for technical terms |
+
+## 3. Scientific model and methodology
+
+### 3.1 Effective-dimension field
+
+```
+D_eff(x,t) = 3 − f(x,t),       0 ≤ f(x,t) ≤ 1
+```
+
+`f = 0` is the three-dimensional baseline; `f = 1` is the two-dimensional limit
+under this model's definition. `D_eff` is a phenomenological indicator, not a
+topological dimension.
+
+### 3.2 Reaction–diffusion (Allen–Cahn)
+
+```
+∂f/∂t = κ∇²f + α f(1−f)(f−f_c)
+```
+
+The reaction term `R(f) = f(1−f)(f−f_c)` has three equilibria:
+
+| Equilibrium | `R'(f)` | Stability |
+|---|---|---|
+| `f = 0` | `−f_c` | stable |
+| `f = f_c` | `f_c(1−f_c)` | **unstable** |
+| `f = 1` | `−(1−f_c)` | stable |
+
+The potential `W(f)` with `W' = −R` and `W(0) = 0` gives the energy bias
+
+```
+W(0) − W(1) = (1 − 2 f_c)/12
+```
+
+so `f_c < 0.5` makes the two-dimensional phase expand, `f_c > 0.5` reverses it,
+and `f_c = 0.5` is the Maxwell point where the plane front is stationary.
+
+### 3.3 Exact travelling wave
+
+For every `f_c ∈ (0, 1)` the equation admits the exact solution
+
+```
+Φ(ξ) = ½(1 − tanh(ξ/δ)),      ξ = x − c t
+
+δ = 2√(2κ/α)                  interface width
+c = √(2ακ) · (½ − f_c)        wave speed
+```
+
+This is verified three independent ways in the test suite:
+
+| Route | Agreement with analytic value |
+|---|---|
+| ODE (Green identity, numerical quadrature) | `1×10⁻¹⁵` |
+| PDE (spectral Strang splitting) | `1×10⁻⁷` |
+
+### 3.4 Geometry
+
+```
+g_ij = diag(1, 1, a²),    a > 0
+```
+
+| Quantity | Expression |
+|---|---|
+| Determinant | `g = a²` |
+| Volume element | `√g = a` |
+| Inverse | `g^ij = diag(1, 1, a⁻²)` |
+| Condition number | `a⁻²` |
+
+For a spatially varying `a(x,y,z)` the Laplace–Beltrami operator is
+
+```
+Δ_g u = (1/a)[∂ₓ(a ∂ₓu) + ∂_y(a ∂_yu) + ∂_z(a⁻¹ ∂_zu)]
+```
+
+implemented with a **finite-volume** discretisation whose weighted symmetry is
+verified to machine precision (`3×10⁻¹⁷`). A plain node-centred stencil is kept in the
+test suite as a negative control — it fails the same test.
+
+### 3.5 Spectral dimension
+
+```
+d_s(σ) = −2 · d ln P(σ) / d ln σ
+
+P_h(σ) = (1/M) Σ exp(−σ λ_k)                        normalised heat trace
+λ_n    = 4π²(n_x²/L_x² + n_y²/L_y² + n_z²/(a²L_z²)) torus spectrum
+```
+
+For a finite periodic box the `d_s` curve has three regimes:
+
+| Regime | Condition | `d_s` |
+|---|---|---|
+| Short scale (3-D) | `σ ≪ σ_z` | ≈ 3 |
+| Platform (2-D) | `σ_z ≪ σ ≪ σ_vol` | ≈ 2 |
+| Saturation | `σ ≫ σ_vol` | → 0 |
+
+with
+
+```
+σ_z   = (a·L_z)²/(4π²)                    third direction saturated
+σ_vol = min(L_x², L_y²)/(4π²)             transverse direction saturated
+```
+
+The two-dimensional platform exists **if and only if** `a·L_z < min(L_x, L_y)`, and its
+logarithmic width is `W₂ = 2 ln[ min(L_x,L_y) / (a·L_z) ]`.
+
+**The saturation tail (`d_s → 0`) is a finite-volume artefact, not a physical result.**
+Only the platform inside the calibrated fitting window is meaningful.
+
+### 3.6 Fitting window
+
+Calibrated in the B1 validation stage:
+
+```
+σ_lower = 64 · Δx²      (eight cells resolved)
+σ_upper = L² / 40       (before zero-mode saturation)
+usable when N > √(64 × 40) ≈ 50.6
+```
+
+Within this window, the measured spectral dimension reproduces the analytic value
+to better than `6×10⁻³` on both the 3-D and 2-D benchmarks.
+
+## 4. REAL / APPROXIMATE / CONCEPTUAL
+
+Every number shown in the interface carries an explicit authenticity label.
+
+| Label | Content | Implementation | Accuracy |
+|---|---|---|---|
+| **REAL** | Spectral-dimension curve | Discrete + continuous heat trace, computed live | 3-D benchmark `< 5.9×10⁻³`, 2-D `< 3.9×10⁻³` |
+| **REAL** | Plane-wave front mode | Exact Allen–Cahn travelling wave | Three-way cross-check `1×10⁻¹⁵` / `1×10⁻⁷` |
+| **REAL** | `W₂`, `σ` bounds, condition number | Closed-form expressions | Exact |
+| **APPROXIMATE** | Radial-seed field mode | Linear diffusion + analytic reaction skew | **Not a full 3-D nonlinear PDE solve** |
+| **APPROXIMATE** | Critical radius `R_c` | Dimensional estimate; coefficient not yet calibrated | Order of magnitude only |
+| **CONCEPTUAL** | Cube z-axis compression | Coordinate mapping `z' = z · a` | Visual only — **not used in any computation** |
+
+### 4.1 Why the radial seed is approximate
+
+```
+r² = x² + y² + (z/a)²
+
+R(t) = R₀ + (1−2f_c)·√(ακ)·t·0.55       radius growth (from the potential bias)
+w(t) = √(w₀² + 4κt)                     interface width (linear diffusion)
+
+f = ½(1 − tanh((r − R(t))/w(t)))
+```
+
+A full three-dimensional nonlinear Allen–Cahn solve is too slow for interactive frame
+rates (roughly seconds per frame at 128³). The result has the correct morphology but
+**must not be used for quantitative conclusions**.
+
+### 4.2 Rendering limitation
+
+The volume is reconstructed from **7 + 7 + 7 = 21 orthogonal slices**, not full voxel
+ray-casting. At certain viewing angles the slice gaps become visible. This is a
+deliberate trade-off for a zero-dependency renderer.
+
+## 5. Screenshots and demo
+
+| File | Content |
+|---|---|
+| `docs/screenshots/b3-workbench.png` | Main workbench, isotropic scenario |
+| `docs/screenshots/b3-scene-isotropic.png` | Isotropic reduction |
+| `docs/screenshots/b3-scene-anisotropic.png` | Anisotropic front (exact solution) |
+| `docs/screenshots/b3-scene-near-singular.png` | Near-singular limit |
+| `docs/screenshots/inv-01…08-*.png` | The 8 investor presentation steps |
+
+All screenshots were captured from a running instance by `tools/shoot_*.py` via
+headless Chrome. None are hand-composited.
+
+## 6. Requirements
+
+| Item | Requirement |
+|---|---|
+| OS | Windows 11 (developed and tested on Windows 11 26H2, build 26300) |
+| Python | 3.14 (`py -3.14`) |
+| NumPy | 2.4.2 |
+| SciPy | 1.17.1 |
+| Browser | Chrome or Edge with WebGL2 |
+
+No packages are vendored in this repository. NumPy and SciPy must be present in the
+active Python environment.
+
+## 7. Installation and quick start
+
+There is no installation step. Clone and run:
 
 ```powershell
+cd 2D-Foil-Simulator
 py -3.14 demo\server.py
 # then open http://127.0.0.1:8777/
 ```
 
-### Three modes
+Or on Windows, double-click **`START-DEMO.bat`**, which starts the server and opens
+the browser automatically.
 
-| Mode | Entry | Purpose |
-|---|---|---|
-| **Workbench** | top tab「工作台」 | Manual parameter exploration |
-| **Compare** | top tab「对比视图」 | Side-by-side scenario comparison |
-| **Investor** | top tab「投资人演示」 | 8-slide auto/manual presentation |
+The server binds to `127.0.0.1:8777` by default; override with the `FOIL_HOST` and
+`FOIL_PORT` environment variables.
 
-Keys: <kbd>Space</kbd> play · <kbd>F</kbd> fullscreen · <kbd>R</kbd> reset ·
-<kbd>←</kbd><kbd>→</kbd> step · <kbd>Esc</kbd> exit presentation
+### Keyboard shortcuts
 
-### Three scenarios
-
-| Scenario | Parameters | What to look for |
-|---|---|---|
-| **Isotropic reduction** | a=0.10, f_c=0.30 | 2-D core grows inside a 3-D space; mean D_eff 2.67 |
-| **Anisotropic front** | a=0.30, f_c=0.35 | Plane wave sweeps the volume — **exact travelling wave** |
-| **Near-singular limit** | a=0.08, f_c=0.22 | Metric condition number 156, widest platform (W₂=5.05) |
-
-### Data authenticity tiers
-
-Every number in the UI comes from a real computation, but the *kind* of
-computation differs. The UI labels each one:
-
-| Tag | Content | Meaning |
-|---|---|---|
-| **REAL** | Plane-wave mode; spectral-dimension curve | Computed from B1's verified analytic solution / discrete heat trace |
-| **APPROXIMATE** | Radial-seed mode | Linear diffusion + analytic reaction skew — **not a full 3-D nonlinear PDE solve** |
-| **CONCEPTUAL** | Cube z-axis visual compression | Visualisation only; **not used in any computation** |
-
-See the「模型说明」/ Model notes page in the UI for details.
-
-### Investor materials
-
-| Document | Contents |
+| Key | Action |
 |---|---|
-| [Project pitch](docs/investor/PROJECT-PITCH.md) | One-page positioning and status |
-| [Technology whitepaper](docs/investor/TECHNOLOGY.md) | Math model, algorithms, architecture, known limits |
-| [Demo script](docs/investor/DEMO-SCRIPT.md) | 5–8 minute live walkthrough |
-| [Roadmap](docs/investor/ROADMAP.md) | Outstanding work and priorities |
-| [FAQ](docs/investor/FAQ.md) | For technical and non-technical readers |
+| <kbd>Space</kbd> | Play / pause |
+| <kbd>F</kbd> | Toggle fullscreen |
+| <kbd>R</kbd> | Reset timeline |
+| <kbd>←</kbd> <kbd>→</kbd> | Previous / next investor step |
+| <kbd>Esc</kbd> | Exit investor mode |
 
-### Core formulas
+## 8. API overview
 
-```
-D_eff(x,t) = 3 − f(x,t),              0 ≤ f ≤ 1
+| Endpoint | Method | Description | Typical latency |
+|---|---|---|---|
+| `/api/health` | GET | Version information | < 10 ms |
+| `/api/scenarios` | GET | Three preset scenario configs | < 10 ms |
+| `/api/investor` | GET | 8-step presentation script | < 10 ms |
+| `/api/field` | POST | 3-D field snapshot `{a, f_c, mode, t, N}` | ~0.3 s |
+| `/api/spectral` | POST | Spectral-dimension curve `{N, a, L}` | ~3 s |
+| `/api/compare` | POST | Side-by-side scenario metrics | ~1.1–1.9 s |
 
-∂f/∂t = κ∇²f + α f(1−f)(f−f_c)        reaction-diffusion
+Latencies are measured on the development machine and will vary with hardware.
 
-d_s(σ) = 2σ Σ ωₖ λₖ e^(−σλₖ) / Σ ωₖ e^(−σλₖ)
-
-λₙ = 4π²(n_x²/L_x² + n_y²/L_y² + n_z²/(a²L_z²))
-
-c = √(2ακ)(½ − f_c)                   exact traveling-wave speed
-```
-
-### Architecture
-
-```
-Browser (single HTML file, zero dependencies)
-  ├─ WebGL2 renderer   (hand-written, no Three.js)
-  ├─ Canvas2D charts   (spectral dimension)
-  └─ Investor mode     (8-slide deck)
-        ↕  HTTP (Python stdlib ThreadingHTTPServer)
-foil_core  (B1 math kernel, 47 tests)
-  ├─ spectral.py          spectral dimension
-  ├─ allen_cahn.py        reaction-diffusion
-  └─ laplace_beltrami.py  non-uniform geometry
-        ↕
-NumPy / SciPy
-```
-
-**Deliberate trade-off**: no Tauri / React / Three.js. The entire front end
-is one HTML file running natively in the browser; the server uses only the
-Python standard library. The cost is no desktop installer; the benefit is
-zero install, zero network, results visible in under three seconds.
-
-### API
-
-| Endpoint | Description |
-|---|---|
-| `GET /api/health` | Version info |
-| `GET /api/scenarios` | Three scenario configs |
-| `GET /api/investor` | 8-step presentation script |
-| `POST /api/spectral` | Spectral-dimension curve `{N, a, L}` |
-| `POST /api/field` | 3-D field snapshot `{a, f_c, mode, t, N}` |
-| `POST /api/compare` | Side-by-side scenario metrics |
-
-### Tests
+## 9. Testing
 
 ```powershell
-# B1 math kernel (47 tests)
+# B1 math kernel — 47 tests
 $env:PYTHONPATH = "$PWD\src"
 py -3.14 -m pytest tests\ -q
 
-# B2/B3 end-to-end API
+# B2 / B3 end-to-end API — 28 + 28 tests (server must be running)
 py -3.14 tools\e2e_test.py
-
-# Numerical evidence
-py -3.14 tools\evidence.py
+py -3.14 tools\b3_test.py
 ```
 
-### Requirements
+Total: **103 automated tests**, all passing as of the last recorded run.
 
-| Item | Requirement |
+The B1 suite covers:
+
+- Spectral dimension on 2-D and 3-D Euclidean benchmarks (error `< 6×10⁻³`)
+- Exponent/sign corrections and the discrete-vs-continuous heat-trace normalisation
+- Allen–Cahn exact travelling wave, three-way cross-validated
+- Weighted symmetry of the finite-volume Laplace–Beltrami operator (`3×10⁻¹⁷`)
+- Mode-truncation convergence and numerical-differentiation convergence
+- The two-dimensional platform existence criterion `a·L_z < min(L_x, L_y)`
+
+## 10. Known limitations
+
+| ID | Limitation | Impact |
+|---|---|---|
+| K-1 | Radial-seed field is approximate, not a full 3-D nonlinear PDE | Morphology only; no quantitative use |
+| K-2 | The `d_s` column in the comparison table is a **platform indicator** (2.0 whenever the platform exists), not an independent spectral computation | Other columns carry the discrimination |
+| K-3 | `/api/compare` takes ~1.9 s on first request | The comparison slide may briefly show a loading state |
+| K-4 | Volume rendering uses 21 orthogonal slices, not voxel ray-casting | Slice gaps visible at some angles |
+| K-5 | `/api/spectral` takes ~3 s | Dragging the resolution slider has visible latency |
+| K-6 | No concurrency or load testing performed | Single-user demo only |
+
+## 11. Roadmap
+
+**Completed**
+
+- Mathematics kernel with 47 verified tests
+- Three-scenario interactive visualisation
+- Investor presentation mode
+- Apache-2.0 licensing and release preparation
+- First public commit
+
+**Open verification questions** (defined but not yet numerically validated)
+
+| ID | Question |
 |---|---|
-| OS | Windows 11 |
-| Python | 3.14 (`py -3.14`) |
-| NumPy / SciPy | 2.4.2 / 1.17.1 |
-| Browser | Chrome / Edge (WebGL2 required) |
+| U-1 | Exact coefficient ε in the critical radius `R_c`, to be calibrated from a spherically symmetric PDE |
+| U-2 | Observability boundary of the 2-D platform across the full parameter space (currently limited to N ≥ 64) |
+| U-3 | Spectral dimension for a spatially varying `a(x)` — global vs local heat kernel |
+| U-4 | Temporal stability of `d_s` for a time-varying `a(x,t)` |
+| U-5 | Magnitude of the commutator for spatially varying `a` |
 
----
+**Planned work**
 
-## Project layout
+- Full 3-D nonlinear PDE solver to replace the approximate radial seed (P-1)
+- Voxel ray-casting volume renderer (P-2)
+- Desktop packaging (P-3)
+- Performance work on `/api/spectral` (P-4)
+- Mobile/tablet adaptation (P-5)
 
-```
-2D-Foil-Simulator\
-├─ LICENSE                   Apache License 2.0
-├─ START-DEMO.bat            one-click launcher
-├─ demo\
-│  ├─ server.py              demo server (stdlib HTTP + foil_core)
-│  └─ index.html             single-page workstation (inline WebGL2)
-├─ src\foil_core\            B1 math kernel (protected, 47 tests)
-├─ tests\                    B1 test suite
-├─ tools\
-│  ├─ evidence.py            numerical evidence generator
-│  ├─ e2e_test.py            end-to-end API tests
-│  ├─ b3_test.py             B3 investor/compare API tests
-│  ├─ probe_page.py          CDP page-error probe
-│  ├─ shoot_investor.py      investor deck screenshots
-│  └─ shoot_scenarios.py     scenario screenshots
-└─ docs\
-   ├─ investor\              5 investor documents
-   └─ screenshots\           demo screenshots
-```
+See [`docs/investor/ROADMAP.md`](docs/investor/ROADMAP.md) for priorities and effort.
 
-## License
+## 12. License and attribution
 
-**Apache License 2.0** — see [LICENSE](LICENSE) for the full text.
+**Apache License 2.0** — full text in [`LICENSE`](LICENSE).
 
 ```
 Copyright 2026 Lei Meng
 ```
 
-You may use, modify, and distribute this work under the terms of the
-Apache License, Version 2.0. The license includes an express grant of
-patent rights (Section 3) and requires that the license text be retained
-in redistributions (Section 4).
+You may use, modify, and distribute this work under the Apache License, Version 2.0.
+The license grants an express patent licence (Section 3) and requires the license text
+to be retained when redistributing (Section 4). It does **not** grant trademark rights
+(Section 6). The software is provided **"AS IS"**, without warranty (Sections 7–8).
 
-No third-party code or assets are bundled in this repository, so no
-`NOTICE` file is required. Runtime dependencies (NumPy, SciPy) are
-installed separately under their own BSD-3-Clause terms and are not
-distributed here.
+**No third-party code or assets are bundled in this repository.** Consequently no
+`NOTICE` file is required — Apache-2.0 Section 4(d) applies only when the work
+originally includes a NOTICE file.
 
-## Limitations & disclaimer
+Runtime dependencies are installed separately under their own terms:
 
-1. This is a **phenomenological model**. It does not involve, verify, or claim
-   any real physical spacetime dimensional collapse.
-2. The radial-seed field is an approximation, used for visual demonstration only.
-3. Volume rendering uses 7+7+7 orthogonal slices, not full voxel ray-casting.
-4. Nothing here constitutes a scientific finding or an engineering feasibility claim.
-5. **This repository has not been formally released yet** — the GitHub remote
-   exists but has not received its first commit.
+| Component | License | Distributed here? |
+|---|---|---|
+| Python standard library | PSF License | No (system component) |
+| NumPy | BSD-3-Clause | No (system install) |
+| SciPy | BSD-3-Clause | No (system install) |
+| WebGL2 | W3C standard | No (browser built-in) |
+| Fonts | Referenced by system font name only | No (no font files bundled) |
+
+## 13. Author and contact
+
+**Lei Meng**
+
+Questions, issues, and permission requests:
+
+📧 [evangel2022@163.com](mailto:evangel2022@163.com)
+
+Copyright © 2026 Lei Meng.

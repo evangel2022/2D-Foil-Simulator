@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "2D FOIL = Dimensional Reduction Simulation - phenomenological effective-dimension field model"
 requires-python = ">=3.14"
 authors = [
-    { name = "Lei Meng" },
+    { name = "Lei Meng", email = "evangel2022@163.com" },
 ]
 license = "Apache-2.0"
 license-files = ["LICENSE"]
